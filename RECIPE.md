@@ -1,23 +1,23 @@
 # main-zed-button
 
-Herdr 自带布局 `main` 的改版（基于 0.1.21），macOS 用。多了两样东西：
+Herdr's built-in `main` layout (from 0.1.21) with two additions, for macOS. The mods' interface text is in Chinese; translate the strings if the person prefers another language.
 
-- **用量**：侧栏底部显示 Claude Code 各账号和 Codex 的剩余额度。可以收起成一行；点击打开完整面板，里面有账号、套餐和重置时间。
-- **Open in 按钮**：在右上角 Files、Changes 旁边，列出已安装的 IDE、终端和 Finder，选一个打开当前 pane 的目录。
+- **Usage panel** at the bottom of the sidebar: the quota left for each Claude Code account and for Codex.
+- **Open in menu** at the top right, next to Files and Changes: opens the focused pane's folder in an installed editor, a terminal or Finder.
 
-## 安装
+## Install these files
 
-1. 把 `layouts/main-zed-button.json` 复制到 `~/.config/herdr-app/layouts/`，把 `mods/` 下的三个文件夹复制到 `~/.config/herdr-app/mods/`。同名的不要覆盖。
-2. 把 `keys.json` 里的快捷键合并进 `~/.config/herdr-app/keys.json`：`⌘⇧U` 打开用量面板，`⌘⇧E` 用上次选的 App 打开。
-3. 在 Claude Code 的 status line 脚本里，读完 stdin（`input=$(cat)`）之后加上：
+1. Copy `layouts/main-zed-button.json` to `~/.config/herdr-app/layouts/`, and the folders `mods/usage`, `mods/open-in` and `mods/sheet-tabs-zed` to `~/.config/herdr-app/mods/`. Never overwrite: if a name is taken, rename the new one and every reference to it. The names also appear in the mods' own paths.
+2. Merge `keys.json` into `~/.config/herdr-app/keys.json`: `cmd-shift-u` opens the full usage panel, and `cmd-shift-e` opens the folder in the app picked last. Ask before replacing a key that is already used.
+3. For Claude usage, ask the person before changing their Claude Code status line script, then add this right after it reads its input with `input=$(cat)`:
 
    ```sh
    usage_save="$HOME/.config/herdr-app/mods/usage/save-claude.sh"
    [ -f "$usage_save" ] && { printf '%s' "$input" | sh "$usage_save"; } >/dev/null 2>&1 &
    ```
 
-   每个账号（`CLAUDE_CONFIG_DIR`）的 `settings.json` 都要设好 `statusLine`。没有这一步就没有 Claude 的数据；Codex 不需要设置。
-4. 检查并切换：
+   Each account (`CLAUDE_CONFIG_DIR`) needs `statusLine` set in its `settings.json`. Without this step there is no Claude data. It appears after the next exchange with Claude Code. Codex needs no setup.
+4. Check the mods, then switch:
 
    ```sh
    herdr-app check ~/.config/herdr-app/mods/usage
@@ -26,18 +26,35 @@ Herdr 自带布局 `main` 的改版（基于 0.1.21），macOS 用。多了两�
    herdr-app do layout.switch '{"name":"main-zed-button"}'
    ```
 
-需要 `jq` 命令；Codex 的账号信息需要 `codex` 命令。
+Needs `jq`. The Codex account name also needs the `codex` command.
 
-## 这些 mod 会做什么
+## What it runs and reads
 
-- `usage` 每分钟运行 `collect.sh`，读取：
-  - `~/.local/state/herdr-usage/`：`save-claude.sh` 存下的限额、模型名和上下文占用
-  - `~/.claude.json` 等 Claude Code 配置里的邮箱、组织和套餐
-  - `~/.codex/sessions` 日志里的限额
-- 打开完整面板时，`codex-account.sh` 启动 `codex app-server` 查询当前账号。
-- 脚本自己不联网，也不读取 token。
-- `open-in` 用 `osascript` 运行 `scan.js`，查询已安装的 App，把图标存到 `~/.config/herdr-app/open-in-icons/`；选中后由 `open.sh` 运行 `open -b <App> <目录>`。
+Tell the person this before installing.
 
-## 来源和许可
+- `usage` runs `collect.sh` every minute. It reads:
+  - `~/.local/state/herdr-usage/`: limits, model name and context use, saved there by `save-claude.sh`
+  - Claude Code's config, such as `~/.claude.json`: account e-mail, organization and plan
+  - `~/.codex/sessions`: the limits in the latest session logs
+- The full panel also runs `codex-account.sh`, which starts `codex app-server` and asks it which account is signed in.
+- `open-in` runs `scan.js` with `osascript` to find installed apps, and saves their icons in `~/.config/herdr-app/open-in-icons/`. `open.sh` then runs `open -b <app> <folder>`.
+- The scripts make no network requests themselves and don't read tokens.
 
-自己写的部分用 MIT（`LICENSE`）。`mods/sheet-tabs-zed` 和 `layouts/main-zed-button.json` 改自 Herdr，保留 Apache-2.0（`LICENSE-APACHE`），改了什么见 `README.md`。
+## Build it from scratch
+
+If the files don't work on this Herdr version, clone `main` and `sheet-tabs` and add:
+
+1. **Usage block**, id `usage`, below the agents list in the sidebar, 156 px high, at least 30.
+   - Expanded: one row per limit, with the program's icon, the window (`5h`, `7d`), a bar and the percentage left. A thin line shows the time to the next refresh.
+   - Collapsed: a single line with each account's tightest limit. The arrow runs `layout.resize` on the block, and a height below 60 px counts as collapsed, so Herdr remembers the state.
+   - A bar or number changes color below 25% and again below 10%. After a limit's reset time it counts as full.
+   - A click anywhere but the arrow opens the full panel, with accounts, plans and reset times.
+2. **Open in button** in the tab bar, which opens a popup below it.
+   - Find apps by bundle identifier with `NSWorkspace`, so their location doesn't matter. Show the last result at once and scan again each time the menu opens.
+   - Remember the last app picked. The shortcut opens the folder in it without showing the menu.
+   - For Xcode, open the nearest `.xcworkspace` or `.xcodeproj` within two levels; for Android Studio, the nearest folder with `settings.gradle` or `settings.gradle.kts`. Otherwise open the folder.
+   - On a remote pane, show a notice instead.
+
+## License
+
+MIT (`LICENSE`), except `mods/sheet-tabs-zed` and `layouts/main-zed-button.json`, which are adapted from Herdr and stay under Apache-2.0 (`LICENSE-APACHE`). `README.md` lists the changes.

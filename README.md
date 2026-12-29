@@ -6,6 +6,8 @@ A layout for the [Herdr](https://herdr.dev) desktop app. It adds a **usage panel
 
 The mods' interface text is in Chinese.
 
+<img src="preview.png" width="800" alt="The layout with sample projects: usage panel at the bottom left, Open in menu at the top right">
+
 ## Usage panel
 
 Sits at the bottom of the sidebar and shows how much quota is **left** for each Claude Code account and for Codex. It refreshes every minute.
@@ -59,7 +61,7 @@ You need [`jq`](https://jqlang.org). The Codex account name also needs the `code
    herdr-app do layout.switch '{"name":"main-zed-button"}'
    ```
 
-You can also give this repository to your coding agent and ask it to follow [RECIPE.md](RECIPE.md) (in Chinese).
+You can also give this repository to your coding agent and ask it to follow [RECIPE.md](RECIPE.md).
 
 ## What the mods read and run
 

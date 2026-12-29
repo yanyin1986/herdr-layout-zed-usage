@@ -4,6 +4,8 @@
 
 [Herdr](https://herdr.dev) 桌面版的布局，在自带的 `main` 布局上加了**用量面板**和 **Open in 菜单**。macOS 用，基于 Herdr 0.1.21。
 
+<img src="preview.png" width="800" alt="整个布局，用的是示例项目：左下角是用量面板，右上角是 Open in 菜单">
+
 ## 用量面板
 
 在侧栏底部显示 Claude Code 各账号和 Codex 的**剩余**额度，每分钟刷新一次。
@@ -57,7 +59,7 @@
    herdr-app do layout.switch '{"name":"main-zed-button"}'
    ```
 
-也可以把这个仓库交给你的 coding agent，让它照着 [RECIPE.md](RECIPE.md) 安装。
+也可以把这个仓库交给你的 coding agent，让它照着 [RECIPE.md](RECIPE.md)（英文）安装。
 
 ## 这些 mod 会读取和运行什么
 
