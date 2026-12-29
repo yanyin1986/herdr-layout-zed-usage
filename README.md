@@ -10,13 +10,15 @@ The mods' interface text is in Chinese.
 
 ## Usage panel
 
-Sits at the bottom of the sidebar and shows how much quota is **left** for each Claude Code account and for Codex. It refreshes every minute.
+Sits at the bottom of the sidebar and shows how much quota is **left** for each Claude Code account, Codex and Antigravity. Claude and Codex refresh every minute, Antigravity every five.
+
+Antigravity has two quota groups, shown separately: **G** for Gemini models, **C** for Claude and GPT models.
 
 ### Collapsed
 
-One number per account: its tightest limit. The number changes color below 25% and again below 10%. Hover over it to see which limit it is and when it resets.
+One number per account or quota group: its tightest limit. The number changes color below 25% and again below 10%. Hover over it to see which limit it is and when it resets.
 
-<img src="images/collapsed.png" width="254" alt="Collapsed usage panel: one line with the remaining percentage of three accounts">
+<img src="images/collapsed.png" width="254" alt="Collapsed usage panel: the remaining percentage of five sources on two lines">
 
 ### Expanded
 
@@ -26,9 +28,15 @@ Click the arrow on the right to expand it to one row per limit. The header also 
 
 ### Full panel
 
-Click the usage block or press `⌘⇧U` to see accounts, plans and reset times. The accounts in this picture are examples.
+Click the usage block or press `⌘⇧U` to see accounts, plans and reset times. All accounts and numbers in these pictures are examples.
 
 <img src="images/panel.png" width="317" alt="Full panel: 5-hour and 7-day limits for each account">
+
+### Choose what to show
+
+Click 设置 (Settings) in the full panel and tick the sources you want. This applies to the sidebar too, and the block resizes to fit.
+
+<img src="images/settings.png" width="317" alt="Settings: a checkbox for each Claude account, Codex and the two Antigravity groups">
 
 ## Open in menu
 
@@ -43,7 +51,7 @@ Sits next to Files and Changes at the top right. Pick an app to open the current
 
 ## Install
 
-You need [`jq`](https://jqlang.org). The Codex account name also needs the `codex` command.
+You need [`jq`](https://jqlang.org). The Codex account name also needs the `codex` command, and Antigravity usage needs its `agy` command, signed in. Without `agy`, Antigravity is left out.
 
 1. Copy `layouts/main-zed-button.json` to `~/.config/herdr-app/layouts/`, and the three folders in `mods/` to `~/.config/herdr-app/mods/`. Don't overwrite anything with the same name.
 2. Merge the shortcuts in `keys.json` into `~/.config/herdr-app/keys.json`.
@@ -54,7 +62,7 @@ You need [`jq`](https://jqlang.org). The Codex account name also needs the `code
    [ -f "$usage_save" ] && { printf '%s' "$input" | sh "$usage_save"; } >/dev/null 2>&1 &
    ```
 
-   Each account (`CLAUDE_CONFIG_DIR`) needs `statusLine` set in its `settings.json`. Codex needs no setup.
+   Each account (`CLAUDE_CONFIG_DIR`) needs `statusLine` set in its `settings.json`. Codex and Antigravity need no setup.
 4. Switch to the layout:
 
    ```sh
@@ -65,7 +73,9 @@ You can also give this repository to your coding agent and ask it to follow [REC
 
 ## What the mods read and run
 
-- `usage` reads the limits saved by `save-claude.sh` in `~/.local/state/herdr-usage/`, the account e-mail, organization and plan in Claude Code's config (such as `~/.claude.json`), and the limits in the session logs in `~/.codex/sessions`. The full panel also starts `codex app-server` to ask which account is signed in. The scripts make no network requests themselves and don't read tokens.
+- `usage` reads the limits saved by `save-claude.sh` in `~/.local/state/herdr-usage/`, the account e-mail, organization and plan in Claude Code's config (such as `~/.claude.json`), and the limits in the session logs in `~/.codex/sessions`. The full panel also starts `codex app-server` to ask which account is signed in.
+- For Antigravity, `usage` runs `agy usage --json` every five minutes. **This goes online**: `agy` asks Google for your quota with its own sign-in. It stops when both Antigravity groups are hidden.
+- The scripts make no other network requests and don't read tokens.
 - `open-in` uses `osascript` to find installed apps, saves their icons in `~/.config/herdr-app/open-in-icons/`, and opens folders with `open`.
 
 ## License

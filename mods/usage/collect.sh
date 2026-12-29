@@ -1,5 +1,5 @@
 #!/bin/sh
-# 输出 { claude, codex }。只读本地文件，不联网，也不碰凭证。
+# 输出 { claude, codex, antigravity }。只读本地文件，不联网，也不碰凭证。
 claude=$(
   for f in "$HOME"/.local/state/herdr-usage/claude*.json; do
     [ -f "$f" ] || continue
@@ -30,4 +30,9 @@ codex=$(
 )
 [ -n "$codex" ] || codex='[]'
 
-jq -cn --argjson claude "$claude" --argjson codex "$codex" '{ claude: $claude, codex: $codex }'
+# antigravity.sh 存下的结果。
+antigravity=$(jq -c . "$HOME/.local/state/herdr-usage/antigravity.json" 2>/dev/null)
+[ -n "$antigravity" ] || antigravity=null
+
+jq -cn --argjson claude "$claude" --argjson codex "$codex" --argjson antigravity "$antigravity" \
+  '{ claude: $claude, codex: $codex, antigravity: $antigravity }'

@@ -8,13 +8,15 @@
 
 ## 用量面板
 
-在侧栏底部显示 Claude Code 各账号和 Codex 的**剩余**额度，每分钟刷新一次。
+在侧栏底部显示 Claude Code 各账号、Codex 和 Antigravity 的**剩余**额度。Claude 和 Codex 每分钟刷新一次，Antigravity 每 5 分钟一次。
+
+Antigravity 有两组限额，分开显示：**G** 是 Gemini 模型，**C** 是 Claude 和 GPT 模型。
 
 ### 收起
 
-每个账号只显示一个数字：最紧张的那个限额。低于 25% 和低于 10% 时会变色。鼠标停在数字上，能看到是哪个限额、多久后重置。
+每个账号或限额组只显示一个数字：最紧张的那个限额。低于 25% 和低于 10% 时会变色。鼠标停在数字上，能看到是哪个限额、多久后重置。
 
-<img src="images/collapsed.png" width="254" alt="收起的用量面板：一行显示三个账号的剩余百分比">
+<img src="images/collapsed.png" width="254" alt="收起的用量面板：两行显示五个来源的剩余百分比">
 
 ### 展开
 
@@ -24,9 +26,15 @@
 
 ### 完整面板
 
-点击用量区块，或按 `⌘⇧U`，可以看到账号、套餐和重置时间。图中是示例账号。
+点击用量区块，或按 `⌘⇧U`，可以看到账号、套餐和重置时间。这些图里的账号和数字都是示例。
 
 <img src="images/panel.png" width="317" alt="完整面板：各账号的 5 小时和 7 天限额">
+
+### 选择要显示的内容
+
+在完整面板里点「设置」，勾选要显示的来源。侧栏会一起生效，并自动调整高度。
+
+<img src="images/settings.png" width="317" alt="设置：Claude 各账号、Codex 和 Antigravity 的两组各有一个勾选框">
 
 ## Open in 菜单
 
@@ -41,7 +49,7 @@
 
 ## 安装
 
-需要 [`jq`](https://jqlang.org)。要显示 Codex 的账号，还需要 `codex` 命令。
+需要 [`jq`](https://jqlang.org)。要显示 Codex 的账号，还需要 `codex` 命令。要显示 Antigravity 的用量，需要已登录的 `agy` 命令；没有 `agy` 就不显示这一项。
 
 1. 把 `layouts/main-zed-button.json` 复制到 `~/.config/herdr-app/layouts/`，把 `mods/` 下的三个文件夹复制到 `~/.config/herdr-app/mods/`。同名的不要覆盖。
 2. 把 `keys.json` 里的快捷键合并进 `~/.config/herdr-app/keys.json`。
@@ -52,7 +60,7 @@
    [ -f "$usage_save" ] && { printf '%s' "$input" | sh "$usage_save"; } >/dev/null 2>&1 &
    ```
 
-   每个账号（`CLAUDE_CONFIG_DIR`）的 `settings.json` 都要设好 `statusLine`。Codex 不需要设置。
+   每个账号（`CLAUDE_CONFIG_DIR`）的 `settings.json` 都要设好 `statusLine`。Codex 和 Antigravity 不需要设置。
 4. 切换到这个布局：
 
    ```sh
@@ -63,7 +71,9 @@
 
 ## 这些 mod 会读取和运行什么
 
-- `usage` 读取 `save-claude.sh` 存在 `~/.local/state/herdr-usage/` 里的限额、Claude Code 配置（如 `~/.claude.json`）里的账号邮箱、组织和套餐，以及 `~/.codex/sessions` 日志里的限额。打开完整面板时，还会启动 `codex app-server` 查询当前登录的账号。脚本自己不联网，也不读取 token。
+- `usage` 读取 `save-claude.sh` 存在 `~/.local/state/herdr-usage/` 里的限额、Claude Code 配置（如 `~/.claude.json`）里的账号邮箱、组织和套餐，以及 `~/.codex/sessions` 日志里的限额。打开完整面板时，还会启动 `codex app-server` 查询当前登录的账号。
+- 对于 Antigravity，`usage` 每 5 分钟运行一次 `agy usage --json`。**这一步会联网**：`agy` 用它自己的登录向 Google 查询限额。两组都隐藏后就不再查询。
+- 除此之外脚本不联网，也不读取 token。
 - `open-in` 用 `osascript` 查找已安装的 App，把图标存到 `~/.config/herdr-app/open-in-icons/`，用 `open` 打开目录。
 
 ## 许可
