@@ -251,8 +251,8 @@ export default class Tabs extends View {
     const captionWidth = w?.buttons && compact ? 3 * 20 + 2 * 4 : captions;
     const tabRoom = rowWidth - left - right - restore - captionWidth - 28;
     // Keep room for the active tab before giving any of it to the panels.
-    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0) + 62;
-    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes").length * 32 + 32;
+    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0) + 101;
+    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes").length * 32 + 49;
     const panelLabels = tabRoom >= 110 + panelWidths;
     const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;
     const tabWidth = tabRoom - (panelLabels ? panelWidths : panelIcons ? iconWidths : 0);
@@ -371,12 +371,13 @@ export default class Tabs extends View {
       .child(h_flex().h(TAB_HEIGHT).self_end().flex_none().items_center()
         .when(panelIcons && enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
         .when(panelIcons && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
-        // 用 Zed 打开当前 pane 所在的目录。
-        .when(panelIcons, el => el.child(h_flex().id("open-in-zed").h(28).px(9).gap(6).flex_none().items_center().rounded(7)
-          .accessibility_label("Open in Zed").tooltip("用 Zed 打开当前目录").text_size(12.5).text_color(t.muted)
-          .hover(s => s.bg(t.hover)).on_mouse_down("left", stop)
-          .on_click(() => run("mod.open", { name: "open-in-zed" }))
-          .child(image("mods/sheet-tabs-zed/zed.png").size(16)).when(panelLabels, el => el.child("Zed"))))
+        // 选一个已安装的 App 打开当前 pane 所在的目录。
+        .when(panelIcons, el => el.child(h_flex().id("open-in").h(28).px(9).gap(6).flex_none().items_center().rounded(7)
+          .accessibility_label("Open in").tooltip("用其他 App 打开当前目录").text_size(12.5).text_color(t.muted)
+          .hover(s => s.bg(t.hover)).on_mouse_down("left", (e, cx) => { this.menuX = e.position?.x; stop(e, cx); })
+          .on_click(() => openOverlay({ mod: "open-in", kind: "popup", width: 220, at: { x: this.menuX ?? 0, y: 46 }, props: { menu: true } }))
+          .child(svg("mods/open-in/open-in.svg").size(14)).when(panelLabels, el => el.child("Open in"))
+          .child(svg("mods/workspace-chrome/chevron-down.svg").size(11).flex_none())))
         .when(w?.buttons, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
           .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))
           .child(button("maximize", windowIcon(w.maximized ? "restore" : "max"), w.maximized ? "Restore" : "Maximize", () => run("window.maximize"), !windows, captionSize))

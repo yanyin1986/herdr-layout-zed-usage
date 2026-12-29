@@ -1,6 +1,6 @@
 {
   "global": {
     "cmd-shift-u": "mod.open:usage",
-    "cmd-shift-e": "mod.open:open-in-zed"
+    "cmd-shift-e": "mod.open:open-in"
   }
 }

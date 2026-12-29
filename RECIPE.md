@@ -3,12 +3,12 @@
 Herdr 自带布局 `main` 的改版（基于 0.1.21），macOS 用。多了两样东西：
 
 - **用量**：侧栏底部显示 Claude Code 各账号和 Codex 的剩余额度。可以收起成一行；点击打开完整面板，里面有账号、套餐和重置时间。
-- **Zed 按钮**：在右上角 Files、Changes 旁边，用 Zed 打开当前 pane 的目录。
+- **Open in 按钮**：在右上角 Files、Changes 旁边，列出已安装的 IDE、终端和 Finder，选一个打开当前 pane 的目录。
 
 ## 安装
 
 1. 把 `layouts/main-zed-button.json` 复制到 `~/.config/herdr-app/layouts/`，把 `mods/` 下的三个文件夹复制到 `~/.config/herdr-app/mods/`。同名的不要覆盖。
-2. 把 `keys.json` 里的快捷键合并进 `~/.config/herdr-app/keys.json`：`⌘⇧U` 打开用量面板，`⌘⇧E` 用 Zed 打开。
+2. 把 `keys.json` 里的快捷键合并进 `~/.config/herdr-app/keys.json`：`⌘⇧U` 打开用量面板，`⌘⇧E` 用上次选的 App 打开。
 3. 在 Claude Code 的 status line 脚本里，读完 stdin（`input=$(cat)`）之后加上：
 
    ```sh
@@ -21,12 +21,12 @@ Herdr 自带布局 `main` 的改版（基于 0.1.21），macOS 用。多了两�
 
    ```sh
    herdr-app check ~/.config/herdr-app/mods/usage
-   herdr-app check ~/.config/herdr-app/mods/open-in-zed
+   herdr-app check ~/.config/herdr-app/mods/open-in
    herdr-app check ~/.config/herdr-app/mods/sheet-tabs-zed
    herdr-app do layout.switch '{"name":"main-zed-button"}'
    ```
 
-需要 `jq`、`zed` 命令；Codex 的账号信息需要 `codex` 命令。
+需要 `jq` 命令；Codex 的账号信息需要 `codex` 命令。
 
 ## 这些 mod 会做什么
 
@@ -36,8 +36,8 @@ Herdr 自带布局 `main` 的改版（基于 0.1.21），macOS 用。多了两�
   - `~/.codex/sessions` 日志里的限额
 - 打开完整面板时，`codex-account.sh` 启动 `codex app-server` 查询当前账号。
 - 脚本自己不联网，也不读取 token。
-- `open-in-zed` 运行 `zed <目录>`，只支持这台电脑上的目录。
+- `open-in` 用 `osascript` 运行 `scan.js`，查询已安装的 App，把图标存到 `~/.config/herdr-app/open-in-icons/`；选中后由 `open.sh` 运行 `open -b <App> <目录>`。
 
 ## 来源
 
-`sheet-tabs-zed` 改自 Herdr 自带的 `sheet-tabs`，`zed.png` 是 Zed 的图标，权利归各自所有者。公开这个仓库之前要先确认许可。
+`sheet-tabs-zed` 改自 Herdr 自带的 `sheet-tabs`，权利归原作者。README 截图里的 App 图标归各自所有者。公开这个仓库之前要先确认许可。

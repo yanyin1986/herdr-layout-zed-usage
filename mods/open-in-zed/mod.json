@@ -1,8 +1,0 @@
-{
-  "place": "none",
-  "title": "用 Zed 打开当前目录",
-  "overlay": { "kind": "window", "frame": "none", "width": 1, "height": 1 },
-  "palette": [
-    { "title": "用 Zed 打开当前目录", "command": "mod.open", "args": { "name": "open-in-zed" }, "words": "zed editor 编辑器" }
-  ]
-}
