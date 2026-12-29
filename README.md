@@ -1,5 +1,7 @@
 # herdr-layout-zed-usage
 
+**English** | [简体中文](README.zh-CN.md)
+
 A layout for the [Herdr](https://herdr.dev) desktop app. It adds a **usage panel** and an **Open in menu** to Herdr's built-in `main` layout. Made for macOS, based on Herdr 0.1.21.
 
 The mods' interface text is in Chinese.
