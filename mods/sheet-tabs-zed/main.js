@@ -1,3 +1,5 @@
+// Adapted from the sheet-tabs mod of Herdr (https://github.com/herdrdev/herdr-app), Apache-2.0.
+// Changed: added the "Open in" button; paths use this mod's name.
 import { View, div, svg, image, PathBuilder, Background } from "gpui-kit";
 import { Button, h_flex, v_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, checking, run, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings } from "herdr";

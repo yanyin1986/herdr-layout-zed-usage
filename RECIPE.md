@@ -38,6 +38,6 @@ Herdr 自带布局 `main` 的改版（基于 0.1.21），macOS 用。多了两�
 - 脚本自己不联网，也不读取 token。
 - `open-in` 用 `osascript` 运行 `scan.js`，查询已安装的 App，把图标存到 `~/.config/herdr-app/open-in-icons/`；选中后由 `open.sh` 运行 `open -b <App> <目录>`。
 
-## 来源
+## 来源和许可
 
-`sheet-tabs-zed` 改自 Herdr 自带的 `sheet-tabs`，权利归原作者。README 截图里的 App 图标归各自所有者。公开这个仓库之前要先确认许可。
+自己写的部分用 MIT（`LICENSE`）。`mods/sheet-tabs-zed` 和 `layouts/main-zed-button.json` 改自 Herdr，保留 Apache-2.0（`LICENSE-APACHE`），改了什么见 `README.md`。

@@ -1,40 +1,74 @@
 # herdr-layout-zed-usage
 
-[Herdr](https://herdr.dev) 的布局，在自带的 `main` 上加了**用量面板**和 **Open in 按钮**。基于 Herdr 0.1.21，macOS 用。
+A layout for the [Herdr](https://herdr.dev) desktop app. It adds a **usage panel** and an **Open in menu** to Herdr's built-in `main` layout. Made for macOS, based on Herdr 0.1.21.
 
-## 用量面板
+The mods' interface text is in Chinese.
 
-在侧栏底部显示 Claude Code 各账号和 Codex 的**剩余**额度，每分钟刷新一次。
+## Usage panel
 
-### 收起
+Sits at the bottom of the sidebar and shows how much quota is **left** for each Claude Code account and for Codex. It refreshes every minute.
 
-每个账号只显示最紧张的那个限额。低于 25% 和低于 10% 时会变色，鼠标停在数字上能看到是哪个限额、多久后重置。
+### Collapsed
 
-<img src="images/collapsed.png" width="254" alt="收起的用量面板：一行显示三个账号的剩余百分比">
+One number per account: its tightest limit. The number changes color below 25% and again below 10%. Hover over it to see which limit it is and when it resets.
 
-### 展开
+<img src="images/collapsed.png" width="254" alt="Collapsed usage panel: one line with the remaining percentage of three accounts">
 
-点右侧的箭头展开，每个限额一行。标题旁边是当前 Claude Code session 的上下文占用，下面的细线是距离下次刷新的进度。
+### Expanded
 
-<img src="images/expanded.png" width="254" alt="展开的用量面板：每个限额一行，带进度条">
+Click the arrow on the right to expand it to one row per limit. The header also shows how much context the current Claude Code session has used, and the thin line below it fills up until the next refresh.
 
-### 完整面板
+<img src="images/expanded.png" width="254" alt="Expanded usage panel: one row with a progress bar per limit">
 
-点击用量区块，或按 `⌘⇧U` 打开。可以看到账号、套餐和重置时间（图中是示例账号）。
+### Full panel
 
-<img src="images/panel.png" width="317" alt="完整面板：各账号的 5 小时和 7 天限额">
+Click the usage block or press `⌘⇧U` to see accounts, plans and reset times. The accounts in this picture are examples.
 
-## Open in 按钮
+<img src="images/panel.png" width="317" alt="Full panel: 5-hour and 7-day limits for each account">
 
-在右上角 Files、Changes 旁边。点开菜单，选一个 App 打开当前 pane 所在的目录。
+## Open in menu
 
-<img src="images/open-in.png" width="275" alt="Open in 菜单：Zed、Xcode、Android Studio、Antigravity IDE，以及终端和 Finder">
+Sits next to Files and Changes at the top right. Pick an app to open the current pane's folder in it.
 
-- 每次打开菜单都会扫描已安装的 App。认得 Zed、Xcode、Android Studio、VS Code、Cursor、Windsurf、JetBrains 系列等，完整列表在 `mods/open-in/main.js` 开头。
-- `⌘⇧E` 直接用上次选的 App 打开。
-- Xcode 和 Android Studio 会在目录里往下找两层，直接打开工程；没找到就打开目录本身。
-- 只支持这台电脑上的目录。
+<img src="images/open-in.png" width="275" alt="Open in menu listing Zed, Xcode, Android Studio, Antigravity IDE, terminals and Finder">
 
-## 安装
+- It looks for installed apps each time it opens. It knows Zed, Xcode, Android Studio, VS Code, Cursor, Windsurf, the JetBrains IDEs and more; the full list is at the top of `mods/open-in/main.js`.
+- `⌘⇧E` opens the folder in the app you picked last.
+- For Xcode and Android Studio it looks up to two levels down for a project and opens that. If there is none, it opens the folder itself.
+- It only works for folders on this computer, not on remote machines.
 
-见 [RECIPE.md](RECIPE.md)，里面也写了每个脚本会读取什么。也可以把这个仓库交给 agent，让它照着安装。
+## Install
+
+You need [`jq`](https://jqlang.org). The Codex account name also needs the `codex` command.
+
+1. Copy `layouts/main-zed-button.json` to `~/.config/herdr-app/layouts/`, and the three folders in `mods/` to `~/.config/herdr-app/mods/`. Don't overwrite anything with the same name.
+2. Merge the shortcuts in `keys.json` into `~/.config/herdr-app/keys.json`.
+3. For Claude usage, add these lines to your Claude Code status line script, right after it reads its input with `input=$(cat)`:
+
+   ```sh
+   usage_save="$HOME/.config/herdr-app/mods/usage/save-claude.sh"
+   [ -f "$usage_save" ] && { printf '%s' "$input" | sh "$usage_save"; } >/dev/null 2>&1 &
+   ```
+
+   Each account (`CLAUDE_CONFIG_DIR`) needs `statusLine` set in its `settings.json`. Codex needs no setup.
+4. Switch to the layout:
+
+   ```sh
+   herdr-app do layout.switch '{"name":"main-zed-button"}'
+   ```
+
+You can also give this repository to your coding agent and ask it to follow [RECIPE.md](RECIPE.md) (in Chinese).
+
+## What the mods read and run
+
+- `usage` reads the limits saved by `save-claude.sh` in `~/.local/state/herdr-usage/`, the account e-mail, organization and plan in Claude Code's config (such as `~/.claude.json`), and the limits in the session logs in `~/.codex/sessions`. The full panel also starts `codex app-server` to ask which account is signed in. The scripts make no network requests themselves and don't read tokens.
+- `open-in` uses `osascript` to find installed apps, saves their icons in `~/.config/herdr-app/open-in-icons/`, and opens folders with `open`.
+
+## License
+
+[MIT](LICENSE), except for the parts adapted from [Herdr](https://github.com/herdrdev/herdr-app), which stay under the [Apache License 2.0](LICENSE-APACHE):
+
+- `mods/sheet-tabs-zed/`, from Herdr's `sheet-tabs`. Changed: the Open in button, and the mod's own name in its paths.
+- `layouts/main-zed-button.json`, from Herdr's `main`. Changed: the usage block, and `sheet-tabs-zed` as the tab bar.
+
+App names and icons in the screenshots belong to their owners. This project is not affiliated with Herdr, Anthropic, OpenAI or the makers of those apps.
