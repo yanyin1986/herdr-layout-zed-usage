@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "用量",
+  "overlay": { "kind": "window", "width": 320, "height": 570 },
+  "palette": [
+    { "title": "Agent 用量与余量", "command": "mod.open", "args": { "name": "usage" }, "words": "usage quota limit claude codex 用量 余量" }
+  ]
+}
